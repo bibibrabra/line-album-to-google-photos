@@ -4,7 +4,7 @@
 
 First public release of the LINE album backup CLI.
 
-- Upload one exported LINE album folder at a time to Google Photos.
+- Upload multiple exported LINE album folders to Google Photos in a single run, keeping album names.
 - Request only the `photoslibrary.appendonly` OAuth scope.
 - Resume interrupted runs from `state.json`, skip files already uploaded, and reuse identical media across albums.
 - Override an album title with `_album_title.txt` when the folder name cannot keep slashes or emoji.
