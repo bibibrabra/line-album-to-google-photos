@@ -1,5 +1,7 @@
 # Docs
 
+The homepage of the [product website](https://bibibrabra.github.io/line-album-to-google-photos/) is [index.html](index.html).
+
 ## Demo
 
 [`demo.gif`](demo.gif) shows a dry run with synthetic sample albums. The terminal lists the album folders, reads a custom album title, and runs `line-to-gphotos --dry-run`. The images and video are generated locally. The demo uses a separate temporary home directory and does not sign in, upload files, or change your own albums or state.

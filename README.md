@@ -142,11 +142,11 @@ If album creation ends with an unknown result, the tool will not create that alb
   </tr>
   <tr>
     <td><img src="docs/demo.gif" alt="Dry-run demo in the terminal"></td>
-    <td><img src="docs/demo-product.gif" alt="Product demo: sample LINE albums copied into a photo library with the same names"></td>
+    <td><a href="https://bibibrabra.github.io/line-album-to-google-photos/"><img src="docs/demo-product.gif" alt="Product demo: sample LINE albums copied into a photo library with the same names"></a></td>
   </tr>
 </table>
 
-The terminal demo is a dry run with sample albums; it does not sign in or upload anything. The product demo shows sample albums from a made-up group being copied into matching albums in a photo library. [Download the product demo video](docs/demo-product.mp4).
+The terminal demo is a dry run with sample albums; it does not sign in or upload anything. The product demo shows sample albums from a made-up group being copied into matching albums in a photo library. [View the product website](https://bibibrabra.github.io/line-album-to-google-photos/) · [Watch the 28-second product video](docs/demo-product.mp4).
 
 Sample dry-run with fake album names:
 
@@ -243,8 +243,8 @@ bash setup.sh
   </tr>
   <tr>
     <td><img src="docs/demo.gif" alt="終端機預覽示範"></td>
-    <td><img src="docs/demo-product.gif" alt="產品介紹動畫：範例 LINE 相簿以相同名稱複製到雲端相簿"></td>
+    <td><a href="https://bibibrabra.github.io/line-album-to-google-photos/"><img src="docs/demo-product.gif" alt="產品介紹動畫：範例 LINE 相簿以相同名稱複製到雲端相簿"></a></td>
   </tr>
 </table>
 
-終端機示範以範例相簿執行預覽模式（不登入、不上傳）。產品動畫示範把虛構群組的範例相簿，以相同名稱複製到雲端相簿。[下載產品示範影片](docs/demo-product.mp4)。
+終端機示範以範例相簿執行預覽模式（不登入、不上傳）。產品動畫示範把虛構群組的範例相簿，以相同名稱複製到雲端相簿。[前往產品介紹網站](https://bibibrabra.github.io/line-album-to-google-photos/) · [觀看 28 秒產品影片](docs/demo-product.mp4)。
