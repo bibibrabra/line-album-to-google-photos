@@ -19,3 +19,4 @@ exports/
 .lock
 
 .DS_Store
+node_modules

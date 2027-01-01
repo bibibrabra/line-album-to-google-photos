@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Product demo: LINE albums to Google Photos</title>
+<style>
+  :root {
+    --green: #06C755;
+    --ink: #1f2430;
+    --muted: #6b7280;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; }
+  body {
+    font-family: "Inter", "Noto Sans CJK TC", "Noto Color Emoji", sans-serif;
+    color: #eef2ff;
+    background: #0b1020;
+    position: relative;
+  }
+  .bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(800px 500px at 0% 0%, rgba(6,199,85,.16), transparent 60%),
+      radial-gradient(800px 500px at 100% 0%, rgba(120,150,255,.18), transparent 60%),
+      linear-gradient(180deg, #0d1428, #090d1a);
+  }
+  .scene { position: absolute; inset: 0; }
+
+  /* phones */
+  .phone {
+    position: absolute; top: 26px; width: 372px; height: 548px;
+    border-radius: 34px; overflow: hidden;
+    box-shadow: 0 30px 70px rgba(0,0,0,.45), 0 0 0 6px #1a2033, 0 0 0 7px rgba(255,255,255,.08);
+  }
+  #left { left: 34px; background: #f3f4f6; color: #111; }
+  #right { right: 34px; background: #ffffff; color: #202124; }
+
+  .lhead { background: var(--green); color: #fff; padding: 18px 18px 14px; }
+  .lhead .app { display: flex; align-items: center; gap: 8px; font-size: 13px; opacity: .95; letter-spacing: .02em; }
+  .bubble { width: 18px; height: 18px; border-radius: 50% 50% 50% 4px; background: #fff; display: inline-block; position: relative; }
+  .bubble:after { content: ""; position: absolute; left: 4px; top: 8px; width: 10px; height: 2px; background: var(--green); box-shadow: 0 -4px 0 var(--green); }
+  .lhead h2 { font-size: 24px; margin-top: 8px; font-weight: 700; }
+  .lhead h2 small { font-family: "Noto Sans CJK TC", sans-serif; font-size: 16px; font-weight: 500; opacity: .9; margin-left: 6px; }
+  .lhead .sub { font-size: 13px; opacity: .92; margin-top: 2px; }
+  .tabs { display: flex; gap: 18px; padding: 10px 18px 6px; font-size: 13px; color: #6b7280; background: #fff; border-bottom: 1px solid #e5e7eb; }
+  .tabs b { color: var(--green); border-bottom: 2px solid var(--green); padding-bottom: 6px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px; }
+  .lalbum { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .cover { position: relative; height: 118px; display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; background: #fff; }
+  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cover img:first-child { grid-row: span 2; }
+  .lalbum .nm { font-size: 14px; font-weight: 650; padding: 8px 10px 0; }
+  .lalbum .ct { font-size: 12px; color: #6b7280; padding: 1px 10px 9px; }
+
+  .rhead { padding: 18px 18px 10px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #eceff1; }
+  .pic { width: 26px; height: 22px; border-radius: 5px; border: 2px solid #5f6b7a; position: relative; display: inline-block; }
+  .pic:before { content: ""; position: absolute; left: 3px; bottom: 3px; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 8px solid #5f6b7a; }
+  .pic:after { content: ""; position: absolute; right: 4px; top: 3px; width: 4px; height: 4px; border-radius: 50%; background: #5f6b7a; }
+  .rhead .app { font-size: 13px; color: #5f6368; }
+  .rhead h2 { font-size: 22px; font-weight: 600; }
+  .empty { position: absolute; left: 0; right: 0; top: 250px; text-align: center; color: #80868b; font-size: 15px; }
+  .empty .zh { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; margin-top: 4px; }
+  .ralbum { background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid #e8eaed; }
+  .ralbum .cover { height: 112px; }
+  .ralbum .nm { font-size: 14px; font-weight: 600; padding: 8px 10px 0; }
+  .ralbum .ct { font-size: 12px; color: #5f6368; padding: 1px 10px 9px; }
+  .rprog { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.5); }
+  .rprog i { display: block; height: 100%; width: 0; background: #1a73e8; }
+
+  /* middle tool */
+  .tool {
+    position: absolute; left: 436px; top: 70px; width: 408px; height: 470px;
+    border-radius: 24px; padding: 20px 22px;
+    background: rgba(17, 24, 44, .92);
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 24px 60px rgba(0,0,0,.35);
+  }
+  .tool .k { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: #7ee0a8; font-weight: 600; }
+  .tool h3 { font-family: "JetBrains Mono", monospace; font-size: 24px; margin-top: 6px; }
+  .tool .repo { font-family: "JetBrains Mono", monospace; font-size: 12.5px; color: #9fb0d0; margin-top: 4px; }
+  .steps { margin-top: 18px; display: grid; gap: 10px; }
+  .stp { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); }
+  .stp .n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: rgba(255,255,255,.08); color: #c9d3ea; }
+  .stp .t { font-size: 15px; font-weight: 600; }
+  .stp .z { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; color: #9aa8c7; }
+  .stp.active { border-color: rgba(6,199,85,.6); background: rgba(6,199,85,.10); }
+  .stp.active .n { background: var(--green); color: #fff; }
+  .stp.done .n { background: rgba(6,199,85,.25); color: #9ff0bf; }
+  .bars { margin-top: 16px; display: grid; gap: 7px; }
+  .brow { display: grid; grid-template-columns: 104px 1fr 44px; align-items: center; gap: 8px; font-size: 12px; color: #c9d3ea; }
+  .brow .bar { height: 7px; border-radius: 9px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .brow .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #06C755, #5ce1e6); }
+  .brow .c { text-align: right; font-variant-numeric: tabular-nums; }
+  .status { margin-top: 12px; font-size: 13px; color: #d7ffe6; min-height: 18px; font-family: "JetBrains Mono", "Noto Sans CJK TC", monospace; }
+
+  .fly { position: absolute; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; box-shadow: 0 10px 24px rgba(0,0,0,.45); border: 2px solid #fff; opacity: 0; pointer-events: none; }
+
+  .caption { position: absolute; left: 40px; right: 40px; bottom: 22px; text-align: center; }
+  .caption .en { font-size: 26px; font-weight: 650; letter-spacing: -.01em; }
+  .caption .zh { font-family: "Noto Sans CJK TC", sans-serif; font-size: 19px; color: #b7c3de; margin-top: 4px; }
+  .foot { position: absolute; right: 18px; bottom: 6px; font-size: 11px; color: rgba(200,210,235,.55); }
+
+  #end { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #0b1020; }
+  #end .k { font-size: 14px; letter-spacing: .24em; text-transform: uppercase; color: #7ee0a8; font-weight: 600; }
+  #end h1 { font-size: 54px; margin-top: 14px; letter-spacing: -.03em; }
+  #end .repo { margin-top: 26px; font-family: "JetBrains Mono", monospace; font-size: 26px; padding: 14px 22px; border-radius: 16px; background: #0f1830; border: 1px solid rgba(6,199,85,.45); }
+  #end .inst { margin-top: 14px; font-family: "JetBrains Mono", monospace; font-size: 20px; color: #b7c3de; }
+  #end .inst b { color: #7ee0a8; font-weight: 500; }
+  #end .zh { font-family: "Noto Sans CJK TC", sans-serif; margin-top: 18px; font-size: 19px; color: #b7c3de; }
+  #end .foot { bottom: 18px; right: 0; left: 0; text-align: center; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<section class="scene" id="main">
+  <div class="phone" id="left">
+    <div class="lhead">
+      <div class="app"><span class="bubble"></span> LINE albums</div>
+      <h2>Family Group <small>家庭群組</small></h2>
+      <div class="sub">Albums · 4</div>
+    </div>
+    <div class="tabs"><b>Albums</b><span>Photos</span><span>Notes</span></div>
+    <div class="grid2" id="lgrid"></div>
+  </div>
+
+  <div class="tool">
+    <div class="k">Open-source tool</div>
+    <h3>line-to-gphotos</h3>
+    <div class="repo">bibibrabra/line-album-to-google-photos</div>
+    <div class="steps" id="steps"></div>
+    <div class="bars" id="bars"></div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="phone" id="right">
+    <div class="rhead">
+      <span class="pic"></span>
+      <div><div class="app">Google Photos</div><h2>Albums</h2></div>
+    </div>
+    <div class="empty" id="empty">No albums yet<div class="zh">還沒有相簿</div></div>
+    <div class="grid2" id="rgrid"></div>
+  </div>
+
+  <div class="caption">
+    <div class="en" id="capEn"></div>
+    <div class="zh" id="capZh"></div>
+  </div>
+  <div class="foot">Illustrative mockup · not affiliated with LINE or Google</div>
+</section>
+
+<section class="scene" id="end">
+  <div class="k">Open source · MIT</div>
+  <h1>LINE albums → Google Photos</h1>
+  <div class="repo">bibibrabra/line-album-to-google-photos</div>
+  <div class="inst"><b>$</b> bash setup.sh</div>
+  <div class="zh">一本相簿就是一本相簿，名稱完整保留</div>
+  <div class="foot">Illustrative mockup · not affiliated with LINE or Google</div>
+</section>
+
+<script>
+const ALBUMS = [
+  { name: "Weekend Trip", count: 6, imgs: ["weekend-1", "weekend-2", "weekend-3"] },
+  { name: "Camping", count: 5, imgs: ["camp-1", "camp-2", "camp-3"] },
+  { name: "Birthday Party", count: 4, imgs: ["birthday-1", "birthday-2", "birthday-3"] },
+  { name: "Beach Day", count: 5, imgs: ["beach-1", "beach-2", "beach-3"] },
+];
+const src = (n) => "assets/" + n + ".jpg";
+const lgrid = document.getElementById("lgrid");
+const rgrid = document.getElementById("rgrid");
+ALBUMS.forEach((a, i) => {
+  const l = document.createElement("div");
+  l.className = "lalbum";
+  l.innerHTML = '<div class="cover">' + a.imgs.map(n => '<img src="' + src(n) + '">').join("") + '</div>'
+    + '<div class="nm">' + a.name + '</div><div class="ct">' + a.count + ' items</div>';
+  lgrid.appendChild(l);
+  const r = document.createElement("div");
+  r.className = "ralbum";
+  r.id = "ra" + i;
+  r.innerHTML = '<div class="cover">' + a.imgs.map(n => '<img src="' + src(n) + '">').join("") + '<div class="rprog"><i id="rp' + i + '"></i></div></div>'
+    + '<div class="nm">' + a.name + '</div><div class="ct" id="rc' + i + '">0 items</div>';
+  rgrid.appendChild(r);
+});
+const STEPS = [
+  ["Export from LINE", "從 LINE 匯出"],
+  ["Preview", "先預覽"],
+  ["Upload", "上傳"],
+  ["Done", "完成"],
+];
+const stepsEl = document.getElementById("steps");
+STEPS.forEach((s, i) => {
+  const d = document.createElement("div");
+  d.className = "stp"; d.id = "st" + i;
+  d.innerHTML = '<div class="n">' + (i + 1) + '</div><div><div class="t">' + s[0] + '</div><div class="z">' + s[1] + '</div></div><div class="chk" id="chk' + i + '"></div>';
+  stepsEl.appendChild(d);
+});
+const bars = document.getElementById("bars");
+ALBUMS.forEach((a, i) => {
+  const d = document.createElement("div");
+  d.className = "brow";
+  d.innerHTML = '<div>' + a.name + '</div><div class="bar"><i id="bb' + i + '"></i></div><div class="c" id="bc' + i + '">0/' + a.count + '</div>';
+  bars.appendChild(d);
+});
+
+// flying thumbnails
+const flyers = [];
+const L = { x: 34, y: 26 }, R = { x: 1280 - 34 - 372, y: 26 };
+function coverCenter(side, i) {
+  const col = i % 2, row = Math.floor(i / 2);
+  const x = side.x + 14 + col * (166 + 12) + 83;
+  const top = side === L ? 150 : 78;
+  const h = side === L ? 118 : 112;
+  const y = side.y + top + row * (h + 46 + 12) + h / 2;
+  return { x, y };
+}
+ALBUMS.forEach((a, i) => {
+  a.imgs.slice(0, 2).forEach((n, k) => {
+    const img = document.createElement("img");
+    img.className = "fly"; img.src = src(n);
+    document.getElementById("main").appendChild(img);
+    flyers.push({ el: img, album: i, k });
+  });
+});
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const span = (t, a, b) => clamp((t - a) / (b - a));
+const fade = (t, s, d) => ease(span(t, s, s + d));
+
+// timeline
+const T = {
+  intro: 0, exportS: 4.5, previewS: 9.0, uploadS: 14.0, doneS: 27.0, againS: 30.5, endS: 36.0, total: 42.0,
+};
+const UP = [
+  [14.6, 17.4], [17.4, 20.0], [20.0, 22.4], [22.4, 25.6],
+];
+
+window.render = function (t) {
+  const main = document.getElementById("main");
+  const end = document.getElementById("end");
+  main.style.opacity = String(fade(t, 0, .6) * (1 - fade(t, T.endS - .4, .5)));
+  end.style.opacity = String(fade(t, T.endS, .6));
+
+  // step states
+  let active = 0;
+  if (t >= T.previewS) active = 1;
+  if (t >= T.uploadS) active = 2;
+  if (t >= T.doneS) active = 3;
+  STEPS.forEach((_, i) => {
+    const el = document.getElementById("st" + i);
+    el.classList.toggle("active", i === active);
+    el.classList.toggle("done", i < active);
+    document.getElementById("chk" + i).textContent = i < active ? "✓" : "";
+    document.getElementById("chk" + i).style.color = "#7ee0a8";
+  });
+
+  // right albums appear as upload starts
+  ALBUMS.forEach((a, i) => {
+    const el = document.getElementById("ra" + i);
+    const appear = fade(t, UP[i][0] - .3, .4);
+    el.style.opacity = String(appear);
+    el.style.transform = "scale(" + (0.94 + 0.06 * appear) + ")";
+    const p = ease(span(t, UP[i][0], UP[i][1]));
+    const done = Math.round(p * a.count);
+    document.getElementById("rp" + i).style.width = (p * 100) + "%";
+    document.getElementById("rc" + i).textContent = done + (done === 1 ? " item" : " items");
+    document.getElementById("bb" + i).style.width = (p * 100) + "%";
+    document.getElementById("bc" + i).textContent = done + "/" + a.count;
+  });
+  document.getElementById("empty").style.opacity = String(1 - fade(t, UP[0][0] - .4, .4));
+
+  // flyers
+  flyers.forEach((f) => {
+    const [s, e] = UP[f.album];
+    const start = s + f.k * 0.9;
+    const p = span(t, start, start + 1.3);
+    const a = coverCenter(L, f.album), b = coverCenter(R, f.album);
+    const q = ease(p);
+    const x = a.x + (b.x - a.x) * q;
+    const y = a.y + (b.y - a.y) * q + Math.sin(q * Math.PI) * 120;
+    f.el.style.left = (x - 28) + "px";
+    f.el.style.top = (y - 28) + "px";
+    const vis = p > 0 && p < 1 ? Math.sin(p * Math.PI) * 1.6 : 0;
+    f.el.style.opacity = String(clamp(vis));
+    f.el.style.transform = "rotate(" + ((f.k ? 1 : -1) * 8 * Math.sin(q * Math.PI)) + "deg)";
+  });
+
+  const status = document.getElementById("status");
+  if (t < T.exportS) status.textContent = "";
+  else if (t < T.previewS) status.textContent = "Exported 4 albums · 20 items";
+  else if (t < T.uploadS) status.textContent = "$ line-to-gphotos --dry-run → 4 albums, 20 items, 0 uploaded";
+  else if (t < T.doneS) status.textContent = "Uploading… " + ALBUMS.reduce((s, a, i) => s + Math.round(ease(span(t, UP[i][0], UP[i][1])) * a.count), 0) + "/20";
+  else if (t < T.againS) status.textContent = "Done · 20/20 copied";
+  else status.textContent = "Run again → 20 skipped · 0 duplicates";
+
+  const en = document.getElementById("capEn"), zh = document.getElementById("capZh");
+  if (t < T.exportS) { en.textContent = "Albums stay albums — names and all"; zh.textContent = "一本相簿就是一本相簿，名稱完整保留"; }
+  else if (t < T.previewS) { en.textContent = "1 · Export each album from LINE into its own folder"; zh.textContent = "步驟 1：把每本 LINE 相簿匯出成一個資料夾"; }
+  else if (t < T.uploadS) { en.textContent = "Preview first, nothing uploaded"; zh.textContent = "先預覽，不會上傳任何東西"; }
+  else if (t < T.doneS) { en.textContent = "Copies every photo and video into matching albums"; zh.textContent = "照片和影片自動放進同名相簿"; }
+  else if (t < T.againS) { en.textContent = "Done — same albums, same names"; zh.textContent = "完成：一樣的相簿，一樣的名稱"; }
+  else { en.textContent = "Run it again — no duplicates"; zh.textContent = "再跑一次也不會重複"; }
+};
+window.render(0);
+</script>
+</body>
+</html>
