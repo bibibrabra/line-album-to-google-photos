@@ -135,7 +135,9 @@ If album creation ends with an unknown result, the tool will not create that alb
 
 ## Demo
 
-A short walkthrough belongs at [`docs/demo.gif`](docs/demo.gif). Until that recording is added, the dry-run below shows the same preview a first run prints.
+![Dry-run demo](docs/demo.gif)
+
+This is a dry run with sample albums; it does not sign in or upload anything.
 
 Sample dry-run with fake album names:
 
@@ -223,4 +225,8 @@ bash setup.sh
 
 從 LINE 電腦版匯出仍需手動操作。Photos Library API 每個專案每天最多 10,000 次請求，額度用完後隔天再執行即可。
 
-示範影片預定放在 `docs/demo.gif`。在那之前，可用上方英文 README 的 dry-run 範例查看預覽輸出。
+### 示範
+
+![Dry-run demo](docs/demo.gif)
+
+以範例相簿執行預覽模式（不登入、不上傳）。
