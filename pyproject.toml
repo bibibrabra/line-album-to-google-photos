@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "line-to-gphotos"
+version = "0.1.0"
+description = "Batch-upload exported LINE albums to Google Photos with append-only OAuth, resume, and dedupe."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "bibibrabra" }]
+keywords = ["line", "google-photos", "backup", "cli"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Multimedia :: Graphics",
+  "Topic :: System :: Archiving :: Backup",
+]
+dependencies = [
+  "google-auth-oauthlib>=1.2,<2",
+  "requests>=2.31,<3",
+]
+
+[project.scripts]
+line-to-gphotos = "line_to_gphotos.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bibibrabra/line-album-to-google-photos"
+
+[tool.setuptools.packages.find]
+where = ["src"]
